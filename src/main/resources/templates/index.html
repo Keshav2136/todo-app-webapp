@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8">
+<title>Todo App</title><style>
+body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
+h1{margin-bottom:.2rem}.sub{color:#555;margin-top:0}
+.cards{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.card{border:1px solid #ddd;border-radius:8px;padding:.8rem 1.2rem;min-width:110px}
+.card b{font-size:1.5rem;display:block}
+section{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #eee}
+input,select,textarea{padding:.4rem;margin:.2rem .4rem .2rem 0}
+button{padding:.45rem .9rem;cursor:pointer}
+.msg{background:#e6f4ea;padding:.6rem;border-radius:6px}.err{background:#fde8e8;padding:.6rem;border-radius:6px}
+.inline{display:inline}code{background:#f3f3f3;padding:.1rem .3rem;border-radius:4px}
+</style></head><body>
+<h1>Todo App</h1><p class="sub">Priorities, due dates, search and overdue stats. REST API remains available under <code>/api</code>.</p>
+<p class="msg" th:if="${message}" th:text="${message}"></p>
+<p class="err" th:if="${error}" th:text="${error}"></p>
+<div class="cards">
+ <div class="card"><b th:text="${stats['total']}">0</b>Total</div>
+ <div class="card"><b th:text="${stats['pending']}">0</b>Pending</div>
+ <div class="card"><b th:text="${stats['done']}">0</b>Done</div>
+ <div class="card"><b th:text="${stats['overdue']}">0</b>Overdue</div>
+</div>
+<section><h2>Add a todo</h2>
+<form method="post" th:action="@{/todos}">
+ <input name="title" placeholder="Title" required maxlength="200">
+ <input name="description" placeholder="Description">
+ <select name="priority"><option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"></option></select>
+ <input type="date" name="dueDate">
+ <button type="submit">Add</button>
+</form></section>
+<section><h2>Todos</h2>
+<form method="get" th:action="@{/}">
+ <input name="q" placeholder="Search" th:value="${q}">
+ <select name="done"><option value="">All</option>
+  <option value="false" th:selected="${done == false}">Pending</option>
+  <option value="true" th:selected="${done == true}">Done</option></select>
+ <select name="priority"><option value="">Any priority</option>
+  <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}" th:selected="${p == priority}"></option></select>
+ <button type="submit">Filter</button> <a th:href="@{/}">Reset</a>
+</form>
+<table><tr><th>Title</th><th>Description</th><th>Priority</th><th>Due</th><th>Status</th><th></th></tr>
+<tr th:each="t : ${todos}">
+ <td th:text="${t.title()}"></td><td th:text="${t.description()}"></td>
+ <td th:text="${t.priority()}"></td><td th:text="${t.dueDate()}"></td>
+ <td th:text="${t.done() ? 'Done' : 'Pending'}"></td>
+ <td><form class="inline" method="post" th:action="@{/todos/{id}/toggle(id=${t.id()})}"><button>Toggle</button></form>
+     <form class="inline" method="post" th:action="@{/todos/{id}/delete(id=${t.id()})}"><button>Delete</button></form></td>
+</tr>
+<tr th:if="${#lists.isEmpty(todos)}"><td colspan="6">No todos yet. Add one above.</td></tr>
+</table></section>
+</body></html>
